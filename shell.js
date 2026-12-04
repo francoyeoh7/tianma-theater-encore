@@ -47,7 +47,14 @@
   app.addEventListener('pointerup',e=>{if(gesture?.kind==='drama'&&app.classList.contains('lping')){gesture=null;return;}clearGesture(e);},true);app.addEventListener('pointercancel',e=>clearGesture(e,true),true);
   const actions={view:()=>openWork(work),game:startGame,episodes,like:()=>Community.like(currentId()),collect:()=>Community.collect(currentId()),comment:()=>Community.comments(currentId()),detail:()=>details(),sound:()=>{pv.muted=!pv.muted;renderFeed();}};
   $('feedUI').addEventListener('click',e=>{if(e.target.closest('#feedHint')){if(channel==='game')resetPreview();else swap(1);return;}if(e.target.closest('#workTitle')){details();return;}const a=e.target.closest('[data-action]');if(a)actions[a.dataset.action]?.();});
-  for(const tab of $('channelbar').children)tab.onclick=()=>switchChannel(tab.dataset.channel);$('viewerEpisodes').onclick=episodes;$('sheetClose').onclick=closeSheet;$('tmMask').onclick=closeSheet;
+  for(const tab of $('channelbar').children){
+    let start=null;
+    tab.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.button===0)start={id:e.pointerId,x:e.clientX,y:e.clientY};});
+    tab.addEventListener('pointercancel',()=>{start=null;});
+    tab.addEventListener('pointerup',e=>{const origin=start;start=null;if(origin?.id===e.pointerId&&Math.hypot(e.clientX-origin.x,e.clientY-origin.y)<15){switchChannel(tab.dataset.channel);}});
+    tab.onclick=()=>switchChannel(tab.dataset.channel);
+  }
+  $('viewerEpisodes').onclick=episodes;$('sheetClose').onclick=closeSheet;$('tmMask').onclick=closeSheet;
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tmSheet').hidden){e.preventDefault();closeSheet();}else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&mode==='feed'&&channel==='drama'&&$('tmSheet').hidden){e.preventDefault();swap(e.key==='ArrowDown'?1:-1);}});
   document.addEventListener('visibilitychange',()=>{if(channel==='drama')Drama.setActive(!document.hidden&&$('tmSheet').hidden);if(document.hidden)pv.pause();else if(channel==='game'&&mode==='feed'&&!pv.ended&&!pvUserPaused&&$('tmSheet').hidden)playPV();});
   window.addEventListener('communitychange',()=>{if(mode==='feed'&&channel!=='rank')social();});

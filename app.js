@@ -241,12 +241,15 @@
     const target=Math.max(25,Math.min(70,available/6)), allStart=[];let total=0;
     all.forEach(id=>{allStart.push(total);total+=N[id].dur;});
     const now=allStart[mid]+main.t;
-    const start=Math.max(0,Math.min(Math.max(0,total-target),Math.floor((now-target*.5)/(target*.5))*target*.5));
+    const frontier=all.reduce((furthest,id,i)=>Math.max(furthest,allStart[i]+(mem.prog[id]||0)),0);
+    const maxStart=Math.max(0,Math.min(total-target,frontier-target/2));
+    const following=clamp(now-target/2,0,maxStart);
+    const start=sc?.from==='rail' && Number.isFinite(sc.windowStart)?clamp(sc.windowStart,0,maxStart):following;
     const end=Math.min(total,start+target);const parts=[];
     all.forEach((id,i)=>{const off=Math.max(0,start-allStart[i]),to=Math.min(N[id].dur,end-allStart[i]);if(to>off&&i>=0)parts.push({id,off,to});});
     const pps=(available-gap*Math.max(0,parts.length-1))/Math.max(.1,end-start);let x=x0;
     const segs=parts.map(p=>{const x0=x;const unlocked=Math.min(p.to,Math.max(p.off,mem.prog[p.id]||0));const x1=x0+(unlocked-p.off)*pps;x+=(p.to-p.off)*pps+gap;return {...p,x0,x1,len:unlocked};});
-    return {R:segs.map(p=>p.id),segs,pps,gap,bx0:x0,bx1:W-PADX,end:segs.at(-1)?.x1||x0,all};
+    return {R:segs.map(p=>p.id),segs,pps,gap,bx0:x0,bx1:W-PADX,end:segs.at(-1)?.x1||x0,all,start,maxStart,span:target};
   }
   function xOf(geo,id,t){const s=geo.segs.find(q=>q.id===id);if(!s)return geo.bx0;return s.x0+(clamp(t,s.off,s.len)-s.off)*geo.pps;}
 
@@ -841,7 +844,7 @@
   railEl.onpointerdown = e => { if (main.mode === 'gate') return; railUntil = performance.now() + 2600; if (held()) return; cap(railEl, e); sc = { from: 'rail', sx: e.clientX, sy: e.clientY, moved: false }; };
   railEl.onpointermove = e => {
     if (main.mode === 'gate' || !sc || sc.from !== 'rail') return;
-    if (!sc.moved && Math.abs(e.clientX - sc.sx) > 6) { sc.moved = true; openPeek(main.node, main.t, 'rail'); }
+    if (!sc.moved && Math.abs(e.clientX - sc.sx) > 6) {sc.windowStart=railGeom().start;sc.moved=true;openPeek(main.node,main.t,'rail');} if(sc.moved)sc.last=e;
     if (sc.moved) scrubRail(e);
   };
   railEl.onpointerup = e => {
@@ -1035,6 +1038,12 @@
     amb += dt * (isPaused ? .07 : 1);
     tickMain(dt);
 
+    if(sc?.from==='rail' && sc.moved && sc.last && !peek.cancel){
+      const geo=railGeom(),x=sc.last.clientX-app.getBoundingClientRect().left;
+      const edge=Math.min(25,W*.07),left=PADX+edge,right=W-PADX-edge;
+      const push=x<left?-clamp((left-x)/edge,0,1):x>right?clamp((x-right)/edge,0,1):0;
+      if(push){const next=clamp(geo.start+push*geo.span*dt*1.2,0,geo.maxStart);if(Math.abs(next-geo.start)>.0001){sc.windowStart=next;scrubRail(sc.last);}}
+    }
     if (sc && sc.from === 'panel' && sc.mode === 'scrub' && sc.last) {
       const p = rel(sc.last);
       if (p.x < 46) sx -= (46 - p.x) * .3; else if (p.x > W - 46) sx += (p.x - (W - 46)) * .3;
