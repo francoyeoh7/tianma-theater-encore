@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>天马 · 互动剧场</title>
+<meta name="description" content="天马互动剧场，观看互动剧，或进入一个可玩的故事。">
+<link rel="icon" type="image/svg+xml" href="mark.svg">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="drama.css"><link rel="stylesheet" href="theater.css"><link rel="stylesheet" href="community.css"><link rel="stylesheet" href="game.css">
+</head>
+<body>
+<div class="desktop-mark" aria-hidden="true"><img src="mark.svg" alt="">天马互动剧场</div>
+<main id="app" data-screen="player" data-mode="feed" data-channel="drama">
+  <nav class="channelbar" id="channelbar" aria-label="频道"><button data-channel="drama" aria-current="page">互动剧</button><button data-channel="game">互动影游</button><button data-channel="rank">榜单</button></nav>
+
+  <div id="player" data-fpb-frame="1:323">
+    <canvas id="stage"></canvas>
+    <div id="shade"></div>
+    <div id="touch"></div>
+    <div id="speedFx"><i></i><i></i><i></i></div>
+    <div id="lockZone"><div class="lz-pill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V8a5 5 0 0 1 10 0v2h1.5v11h-13V10zm2 0h6V8a3 3 0 0 0-6 0z"/></svg><span class="t1">下滑锁定</span><span class="t2">松手锁定</span></div></div>
+    <div id="flash"></div>
+
+    <div id="chap"><small></small><b></b></div>
+    <div id="subs" aria-live="polite"><b id="who"></b><span id="say"></span></div>
+    <div id="pauseMark" aria-hidden="true"><div class="ring"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.6 6.2c0-.9 1-1.45 1.78-.98l9.1 5.58c.74.45.74 1.53 0 1.98l-9.1 5.58c-.78.47-1.78-.08-1.78-.98z"/></svg></div></div>
+    <div id="hud" hidden></div>
+    <div id="seekMark" hidden></div>
+    <div id="echo" aria-live="polite"><i class="ec-rule"></i><b class="m"></b><span class="t"></span></div>
+
+    <header id="top">
+      <button class="ico" id="btnMenu" aria-label="退出" data-fpb-node="17:989">
+        <svg viewBox="0 0 13 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-fpb-node="17:990">
+          <path d="M6 1H1V13H6"/>
+          <path d="M6 7H12"/>
+          <path d="M9.5 4.5 12 7l-2.5 2.5"/>
+        </svg>
+      </button>
+      <button id="btnShow" aria-label="存档与播放设置" data-fpb-node="17:994"><i id="btnShowImg"></i></button>
+      <button class="ico" id="btnBack" aria-label="退出" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+      </button>
+      <div id="epi" hidden><b>末班地铁</b><small id="epiSub">序章</small></div>
+    </header>
+
+    <button id="btnLog" class="qbtn" aria-label="对话记录">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h16"/></svg><span>记录</span>
+    </button>
+
+    <div id="gateBloom" aria-hidden="true"></div>
+    <section id="act" hidden></section>
+
+    <nav id="rail" aria-label="剧情进度（点按展开，横拖定位，松手跳转）"><canvas id="railC"></canvas></nav>
+    <section id="panel" aria-label="剧情轨道"><canvas id="panelC"></canvas></section>
+
+    <section id="peek" hidden>
+      <div id="pkLabel"><b id="pkTitle"></b><em id="pkTag"></em></div>
+      <div id="pkWrap">
+        <div id="pkCard">
+          <canvas id="pkC"></canvas>
+          <div id="pkCancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></div>
+        </div>
+        <div id="pkSay"></div>
+        <div id="pkTime"><b id="pkTcur">00:00</b><span id="pkTtot">/0:00</span></div>
+      </div>
+    </section>
+  </div>
+
+  <section id="gamePreview" class="preview-surface" aria-label="影游预告" hidden><video id="pv" playsinline muted preload="none" poster="media/game-harbor-poster.jpg"></video><button id="pvSurface" aria-label="暂停预告"></button><div id="pvPlayback" hidden>已暂停</div><div id="pvError" hidden><span>预告暂未载入</span><button id="pvRetry">重试</button></div></section>
+  <section id="rankStage" aria-label="作品榜单" hidden></section>
+  <section id="gameStage" aria-label="互动影游" hidden></section>
+  <div id="feedUI"><aside id="social" aria-label="作品操作"></aside><div id="feedInfo"><p id="workMeta"></p><button id="workTitle" aria-label="作品详情"></button><div id="feedControls"></div></div><div id="feedFoot"><span id="feedPosition"></span><button id="feedHint"></button></div><div id="feedProgress" aria-hidden="true"><i></i></div></div>
+  <button id="viewerEpisodes" hidden>选集</button>
+  <div id="tmGuide" role="status" hidden></div>
+  <div id="tmMask" hidden></div><section id="tmSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden><div class="sheettop"><h2 id="sheetTitle"></h2><button id="sheetClose" aria-label="关闭">×</button></div><div id="sheetBody"></div></section>
+
+  <div id="toast" role="status"></div>
+  <div class="mask" id="mask" hidden></div>
+  <div id="sheets"></div>
+
+  <div class="dlg" id="dlg" hidden><div class="box"><h3>要离开吗？</h3><p>进度已自动存档</p><div class="r"><button id="dlgStay">继续观看</button><button id="dlgLeave" class="warn">离开</button></div></div></div>
+  <div class="dlg" id="rst" hidden><div class="box"><h3>清除全部记录？</h3><p>进度、分支、结局和存档都会清空，如同第一次观看。</p><div class="r"><button id="rstNo">取消</button><button id="rstYes" class="warn">清除</button></div></div></div>
+</main>
+<script src="story.js"></script>
+<script src="drama-data.js"></script>
+<script src="scenes.js"></script>
+<script src="app.js"></script>
+<script src="community.js"></script><script src="game.js"></script><script src="shell.js"></script>
+</body>
+</html>
