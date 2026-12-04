@@ -74,6 +74,7 @@
   function mediaSeek(time) {
     mediaWanted=time;mediaReady=false;video.pause();playBlocked=false;
     const cg=Scenes.cgIndex(N[main.node]);const key=workId+'-'+cg;
+    $('player').dataset.cover=String(cg);
     video.poster='generated/figma-editable/assets/cg/cg-'+cg+'s.jpg';
     mediaNotice.textContent='正在载入画面…';mediaNotice.disabled=true;mediaNotice.hidden=false;
     if(mediaKey!==key){mediaKey=key;video.src='media/'+key+'.mp4';video.load();}
